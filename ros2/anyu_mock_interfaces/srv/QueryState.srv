@@ -1,0 +1,8 @@
+# P01 get_robot_state as a short service. The service has no cancellation guarantee.
+string<=32 mock_id
+string<=128 execution_id
+string<=16384 request_json
+---
+string<=32 mock_id
+string<=128 execution_id
+string<=16384 result_json

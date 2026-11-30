@@ -1,0 +1,20 @@
+{
+  "reference_release": "EMOS v0.8.0",
+  "ros_distro": "jazzy",
+  "packages": {
+    "automatika_embodied_agents": {
+      "manifest_version": "0.8.0",
+      "jazzy_noble_binary_version": "0.8.0-1noble",
+      "upstream": "https://github.com/automatika-robotics/embodied-agents"
+    },
+    "automatika_ros_sugar": {
+      "manifest_version": "0.8.2",
+      "jazzy_noble_binary_version": "0.8.2-1noble",
+      "upstream": "https://github.com/automatika-robotics/sugarcoat"
+    }
+  },
+  "evidence": [
+    "https://github.com/automatika-robotics/emos/releases/tag/v0.8.0",
+    "https://repo.ros2.org/status_page/ros_jazzy_default.html?q=GRAY"
+  ]
+}

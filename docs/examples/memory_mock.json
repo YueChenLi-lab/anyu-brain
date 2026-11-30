@@ -1,0 +1,7 @@
+[
+  {"kind": "place", "subject": "living_room_table", "source": "map_config", "zone": "living_room", "value": "mock-map:living-room-table", "age_seconds": 300},
+  {"kind": "place", "subject": "study_table", "source": "map_config", "zone": "study", "value": "mock-map:study-table", "age_seconds": 300},
+  {"kind": "place", "subject": "charging_area", "source": "map_config", "zone": "charging_area", "value": "mock-map:charging-area", "age_seconds": 300},
+  {"kind": "location", "subject": "toy-1", "source": "sensor_observation", "zone": "living_room", "surface": "living_room_table", "confidence": 0.95, "visibility": "planner", "age_seconds": 60},
+  {"kind": "location", "subject": "toy-1", "source": "sensor_observation", "zone": "living_room", "surface": "living_room_table", "confidence": 0.9, "visibility": "planner", "age_seconds": 90000}
+]

@@ -1,0 +1,12 @@
+# Separate read of current Mock state and execution-correlated verification evidence.
+string<=32 mock_id
+string<=32 call_id
+string<=128 task_id
+string<=128 execution_id
+---
+string<=32 mock_id
+string<=32 call_id
+string<=128 task_id
+string<=128 execution_id
+string<=40 sent_at
+string<=16384 snapshot_json

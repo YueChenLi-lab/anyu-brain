@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anyu Brain planner draft 1.0",
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}(?![\\s\\S])"
+    },
+    "navigate_to_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "navigate_to"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_zone": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_zone"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "find_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "find_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "object_ref": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "object_ref"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "pick_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "pick_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "object_ref": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "observation_step_id": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "object_ref",
+            "observation_step_id"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "place_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "place_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_surface": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_surface"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "speak_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "speak"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "message_id": {
+              "type": "string",
+              "enum": [
+                "task_finished"
+              ]
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "friendly",
+                "neutral"
+              ]
+            }
+          },
+          "required": [
+            "message_id",
+            "tone"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "get_robot_state_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "get_robot_state"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "all",
+                "battery",
+                "zone",
+                "holding",
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "additionalProperties": false
+        },
+        "goal_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "plan"
+          ]
+        },
+        "clarification": {
+          "type": "null"
+        },
+        "subgoals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "goal_id": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "navigate",
+                  "acquire",
+                  "deliver"
+                ]
+              },
+              "target": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "object_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Identifier"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "goal_id",
+              "kind",
+              "target",
+              "object_ref"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "steps": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/navigate_to_step"
+              },
+              {
+                "$ref": "#/$defs/find_object_step"
+              },
+              {
+                "$ref": "#/$defs/pick_object_step"
+              },
+              {
+                "$ref": "#/$defs/place_object_step"
+              },
+              {
+                "$ref": "#/$defs/speak_step"
+              },
+              {
+                "$ref": "#/$defs/get_robot_state_step"
+              }
+            ]
+          },
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "disposition",
+        "clarification",
+        "subgoals",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "clarify"
+          ]
+        },
+        "clarification": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "enum": [
+                "object_unclear",
+                "target_unclear",
+                "cannot_plan"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "subgoals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "goal_id": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "navigate",
+                  "acquire",
+                  "deliver"
+                ]
+              },
+              "target": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "object_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Identifier"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "goal_id",
+              "kind",
+              "target",
+              "object_ref"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "disposition",
+        "clarification",
+        "subgoals",
+        "steps"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

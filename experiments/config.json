@@ -1,0 +1,20 @@
+{
+  "seeds": [19, 37, 73],
+  "budget": {
+    "max_steps": 8,
+    "task_timeout_ms": 5000,
+    "step_timeout_ms": 300,
+    "cancel_grace_ms": 100,
+    "max_recoveries": 1,
+    "max_model_calls": 8
+  },
+  "methods": {
+    "B1": {"policy": "tool_replay", "verify": false, "recover": false, "memory": true},
+    "B2": {"policy": "fixed", "verify": false, "recover": false, "memory": true},
+    "B3": {"policy": "plan_replay", "verify": false, "recover": false, "memory": true},
+    "Ours": {"policy": "deterministic", "verify": true, "recover": true, "memory": true},
+    "Ours-no-Verify": {"policy": "deterministic", "verify": false, "recover": true, "memory": true},
+    "Ours-no-Recover": {"policy": "deterministic", "verify": true, "recover": false, "memory": true},
+    "Ours-no-Memory": {"policy": "deterministic", "verify": true, "recover": true, "memory": false}
+  }
+}

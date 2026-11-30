@@ -1,0 +1,2340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anyu Brain skill contract 1.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SkillRequest"
+    },
+    {
+      "$ref": "#/$defs/SkillResult"
+    },
+    {
+      "$ref": "#/$defs/TaskPlan"
+    },
+    {
+      "$ref": "#/$defs/TraceEvent"
+    },
+    {
+      "$ref": "#/$defs/RobotState"
+    },
+    {
+      "$ref": "#/$defs/SkillSpec"
+    },
+    {
+      "$ref": "#/$defs/Pose3D"
+    },
+    {
+      "$ref": "#/$defs/ObjectObservation"
+    },
+    {
+      "$ref": "#/$defs/ContractError"
+    }
+  ],
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}(?![\\s\\S])"
+    },
+    "Name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "Pose3D": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "frame_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "m"
+          ]
+        },
+        "observed_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "frame_id",
+        "unit",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectObservation": {
+      "type": "object",
+      "properties": {
+        "object_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "object_name": {
+          "$ref": "#/$defs/Name"
+        },
+        "zone": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "pose_3d": {
+          "$ref": "#/$defs/Pose3D"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "object_id",
+        "object_name",
+        "zone",
+        "pose_3d",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "RobotState": {
+      "type": "object",
+      "properties": {
+        "battery": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "holding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gripper": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "holding",
+            "unknown"
+          ]
+        },
+        "estop": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "online": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "camera_online": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "battery",
+        "zone",
+        "holding",
+        "gripper",
+        "estop",
+        "online",
+        "camera_online",
+        "observed_at",
+        "state_consistency"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Name"
+        },
+        "reference": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "source",
+        "reference",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "ContractError": {
+      "type": "object",
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error_code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "TraceEvent": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "Observe",
+            "Plan",
+            "Preflight",
+            "Execute",
+            "Verify",
+            "Recover"
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "completed",
+                "rejected",
+                "failed",
+                "timed_out",
+                "cancelled",
+                "unknown"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "step_id",
+        "request_id",
+        "timestamp",
+        "phase",
+        "status",
+        "error_code",
+        "state_consistency",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "SkillSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "navigate_to",
+            "find_object",
+            "pick_object",
+            "place_object",
+            "speak",
+            "get_robot_state"
+          ]
+        },
+        "cancellable": {
+          "type": "boolean"
+        },
+        "read_only": {
+          "type": "boolean"
+        },
+        "motion": {
+          "type": "boolean"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Name"
+          },
+          "minItems": 0
+        },
+        "postconditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Name"
+          },
+          "minItems": 0
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "cancellable",
+        "read_only",
+        "motion",
+        "preconditions",
+        "postconditions",
+        "recoverability"
+      ],
+      "additionalProperties": false
+    },
+    "RequestEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "ResultEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "PlanEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step_id": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "skill": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Identifier"
+                },
+                "minItems": 0
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "parameters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "step_id",
+              "skill",
+              "depends_on",
+              "timeout_ms",
+              "parameters"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "timestamp",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "navigate_to_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "navigate_to"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_zone": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_zone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "navigate_to_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "navigate_to"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "arrived": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pose": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Pose3D"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "arrived",
+                "pose"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "navigate_to_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "navigate_to"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_zone": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_zone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "find_object_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "find_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "object_name": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "required": [
+            "object_name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "find_object_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "find_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "found": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "object_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Identifier"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pose_3d": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Pose3D"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "confidence": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "found",
+                "object_id",
+                "pose_3d",
+                "confidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "find_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "find_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "object_name": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "required": [
+            "object_name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "pick_object_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "pick_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "object_id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "pose_3d": {
+              "$ref": "#/$defs/Pose3D"
+            }
+          },
+          "required": [
+            "object_id",
+            "pose_3d"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "pick_object_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "pick_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "grasped": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "grasped"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "pick_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "pick_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "observation_step_id": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "observation_step_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "place_object_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "place_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_surface": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_surface"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "place_object_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "place_object"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "placed": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "placed"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "place_object_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "place_object"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_surface": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "target_surface"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "speak_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "speak"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "tone": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "required": [
+            "text",
+            "tone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "speak_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "speak"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "finished": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "finished"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "speak_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "speak"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "tone": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "required": [
+            "text",
+            "tone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "get_robot_state_request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "get_robot_state"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "all",
+                "battery",
+                "zone",
+                "holding",
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "get_robot_state_result": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "get_robot_state"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "rejected",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_VERSION",
+            "UNKNOWN_SKILL",
+            "DUPLICATE_SKILL",
+            "INVALID_PLAN",
+            "FORBIDDEN",
+            "CAPABILITY_UNAVAILABLE",
+            "CANCELLED",
+            "STATE_UNAVAILABLE",
+            "STALE_STATE",
+            "STATE_CONFLICT",
+            "ESTOP_ACTIVE",
+            "ROBOT_OFFLINE",
+            "LOW_BATTERY",
+            "ZONE_NOT_ALLOWED",
+            "OBJECT_NOT_ALLOWED",
+            "SURFACE_NOT_ALLOWED",
+            "PRECONDITION_FAILED",
+            "POSE_STALE",
+            "POSE_UNTRUSTED",
+            "FRAME_NOT_ALLOWED",
+            "LOW_CONFIDENCE",
+            "PATH_BLOCKED",
+            "NOT_FOUND",
+            "UNREACHABLE",
+            "SLIP",
+            "SURFACE_OCCUPIED",
+            "BACKEND_FAILURE",
+            "TIMEOUT",
+            "CANCEL_UNCONFIRMED",
+            "EXECUTION_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "state_consistency": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "unverified",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only_retry",
+            "manual_review"
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RobotState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "step_id",
+        "skill",
+        "timestamp",
+        "status",
+        "error_code",
+        "message",
+        "evidence",
+        "state_consistency",
+        "recoverability",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "get_robot_state_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "skill": {
+          "type": "string",
+          "enum": [
+            "get_robot_state"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "all",
+                "battery",
+                "zone",
+                "holding",
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "step_id",
+        "skill",
+        "depends_on",
+        "timeout_ms",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "SkillRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/navigate_to_request"
+        },
+        {
+          "$ref": "#/$defs/find_object_request"
+        },
+        {
+          "$ref": "#/$defs/pick_object_request"
+        },
+        {
+          "$ref": "#/$defs/place_object_request"
+        },
+        {
+          "$ref": "#/$defs/speak_request"
+        },
+        {
+          "$ref": "#/$defs/get_robot_state_request"
+        }
+      ]
+    },
+    "SkillResult": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/navigate_to_result"
+        },
+        {
+          "$ref": "#/$defs/find_object_result"
+        },
+        {
+          "$ref": "#/$defs/pick_object_result"
+        },
+        {
+          "$ref": "#/$defs/place_object_result"
+        },
+        {
+          "$ref": "#/$defs/speak_result"
+        },
+        {
+          "$ref": "#/$defs/get_robot_state_result"
+        }
+      ]
+    },
+    "PlanStep": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/navigate_to_step"
+        },
+        {
+          "$ref": "#/$defs/find_object_step"
+        },
+        {
+          "$ref": "#/$defs/pick_object_step"
+        },
+        {
+          "$ref": "#/$defs/place_object_step"
+        },
+        {
+          "$ref": "#/$defs/speak_step"
+        },
+        {
+          "$ref": "#/$defs/get_robot_state_step"
+        }
+      ]
+    },
+    "TaskPlan": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanStep"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "timestamp",
+        "steps"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

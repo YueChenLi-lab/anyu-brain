@@ -1,0 +1,9 @@
+{
+  "asr_min_confidence": 0.8,
+  "vision_min_confidence": 0.8,
+  "observation_max_age_s": 3,
+  "confirmation_timeout_s": 30,
+  "adapter_timeout_s": 2,
+  "vision_frames": ["base_link", "camera_link"],
+  "transfer_objects": ["toy-1", "toy-2"]
+}

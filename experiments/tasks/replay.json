@@ -1,0 +1,35 @@
+{
+  "tool_responses": {
+    "start": {"step_id": "to-living-room", "skill": "navigate_to", "parameters": {"target_zone": "living_room"}},
+    "to-living-room": {"step_id": "find", "skill": "find_object", "parameters": {"object_name": "玩具"}},
+    "find": {"step_id": "pick", "skill": "pick_object", "parameters": {"observation_step_id": "find"}},
+    "pick": {"step_id": "to-study", "skill": "navigate_to", "parameters": {"target_zone": "study"}},
+    "to-study": {"step_id": "place", "skill": "place_object", "parameters": {"target_surface": "study_table"}},
+    "place": {"step_id": "speak", "skill": "speak", "parameters": {"text": "任务已完成。", "tone": "friendly"}},
+    "speak": {"done": true}
+  },
+  "one_shot_plan": {
+    "schema_version": "1.0",
+    "task_id": "trial",
+    "disposition": "plan",
+    "clarification": null,
+    "subgoals": [
+      {"goal_id": "acquire", "kind": "acquire", "target": "living_room", "object_ref": "toy-1"},
+      {"goal_id": "deliver", "kind": "deliver", "target": "study_table", "object_ref": "toy-1"}
+    ],
+    "steps": [
+      {"step_id": "to-living-room", "goal_id": "acquire", "skill": "navigate_to", "timeout_ms": 1000,
+       "depends_on": [], "parameters": {"target_zone": "living_room"}},
+      {"step_id": "find", "goal_id": "acquire", "skill": "find_object", "timeout_ms": 1000,
+       "depends_on": ["to-living-room"], "parameters": {"object_ref": "toy-1"}},
+      {"step_id": "pick", "goal_id": "acquire", "skill": "pick_object", "timeout_ms": 1000,
+       "depends_on": ["find"], "parameters": {"object_ref": "toy-1", "observation_step_id": "find"}},
+      {"step_id": "to-study", "goal_id": "deliver", "skill": "navigate_to", "timeout_ms": 1000,
+       "depends_on": ["pick"], "parameters": {"target_zone": "study"}},
+      {"step_id": "place", "goal_id": "deliver", "skill": "place_object", "timeout_ms": 1000,
+       "depends_on": ["to-study"], "parameters": {"target_surface": "study_table"}},
+      {"step_id": "speak", "goal_id": "deliver", "skill": "speak", "timeout_ms": 1000,
+       "depends_on": ["place"], "parameters": {"message_id": "task_finished", "tone": "friendly"}}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# P08 Mock. Request and result JSON are the closed P01 v1.0 schemas.
+string<=32 mock_id
+string<=128 execution_id
+string<=16384 request_json
+---
+string<=32 mock_id
+string<=128 execution_id
+string<=16384 result_json
+bool stopped
+---
+string<=32 mock_id
+string<=128 execution_id
+string<=24 phase
